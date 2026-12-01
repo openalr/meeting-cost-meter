@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111418">
+  <meta name="description" content="Show what a meeting costs while it runs.">
+  <title>Meeting cost meter</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f9d55'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='20' font-weight='800' text-anchor='middle' fill='%23fff'%3E$%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="meter" id="meter" data-state="ready">
+    <header class="top">
+      <h1 class="title">Meeting cost meter</h1>
+      <p class="status" id="status"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Ready</span></p>
+    </header>
+
+    <section class="readout" aria-label="Live meter">
+      <p class="cost-label" id="cost-label">Cost so far</p>
+      <p class="cost" id="cost" aria-labelledby="cost-label">$0.00</p>
+      <p class="clock" id="clock" role="timer" aria-label="Elapsed time">00:00</p>
+    </section>
+
+    <section class="summary" id="summary" aria-labelledby="summary-title" hidden>
+      <h2 class="summary-title" id="summary-title">Meeting summary</h2>
+      <dl class="summary-list">
+        <div class="summary-row">
+          <dt>Ran for</dt>
+          <dd id="sum-duration"></dd>
+        </div>
+        <div class="summary-row">
+          <dt>Attendees</dt>
+          <dd id="sum-people"></dd>
+        </div>
+        <div class="summary-row summary-total">
+          <dt>Cost</dt>
+          <dd id="sum-cost"></dd>
+        </div>
+      </dl>
+    </section>
+
+    <div class="controls">
+      <form class="inputs" id="inputs" novalidate>
+        <label class="field">
+          <span class="field-label">People</span>
+          <span class="field-box">
+            <input id="people" type="number" inputmode="numeric" min="0" step="1" value="8" autocomplete="off" enterkeyhint="done">
+          </span>
+        </label>
+        <label class="field">
+          <span class="field-label">Avg hourly rate</span>
+          <span class="field-box">
+            <span class="affix" aria-hidden="true">$</span>
+            <input id="rate" type="number" inputmode="decimal" min="0" step="any" value="75" autocomplete="off" enterkeyhint="done">
+            <span class="affix" aria-hidden="true">/h</span>
+          </span>
+        </label>
+      </form>
+
+      <button class="toggle" id="toggle" type="button" data-running="false">Start</button>
+    </div>
+
+    <p class="visually-hidden" id="announce" role="status"></p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

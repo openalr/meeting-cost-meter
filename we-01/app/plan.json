@@ -1,0 +1,40 @@
+{
+  "tasks": [
+    {
+      "task": "meeting-cost-meter:layout-timer",
+      "budget_usd": "5.00",
+      "planned_start": "2026-12-01",
+      "planned_finish": "2026-12-01",
+      "human_baseline": [
+        {"role": "web developer", "hours": 3, "rate_usd": "120"}
+      ],
+      "baseline_method": "estimate",
+      "baseline_note": "Priya's own estimate, written before the work",
+      "work_type": "build"
+    },
+    {
+      "task": "meeting-cost-meter:rates-total",
+      "budget_usd": "5.00",
+      "planned_start": "2026-12-01",
+      "planned_finish": "2026-12-01",
+      "human_baseline": [
+        {"role": "web developer", "hours": 3, "rate_usd": "120"}
+      ],
+      "baseline_method": "estimate",
+      "baseline_note": "Priya's own estimate, written before the work",
+      "work_type": "build"
+    },
+    {
+      "task": "meeting-cost-meter:summary-polish",
+      "budget_usd": "4.00",
+      "planned_start": "2026-12-01",
+      "planned_finish": "2026-12-01",
+      "human_baseline": [
+        {"role": "web developer", "hours": 2, "rate_usd": "120"}
+      ],
+      "baseline_method": "estimate",
+      "baseline_note": "Priya's own estimate, written before the work",
+      "work_type": "build"
+    }
+  ]
+}
