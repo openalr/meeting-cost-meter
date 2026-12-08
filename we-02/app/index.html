@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111418">
+  <meta name="description" content="Show what a meeting costs while it runs.">
+  <title>Meeting cost meter</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f9d55'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='20' font-weight='800' text-anchor='middle' fill='%23fff'%3E$%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="meter" id="meter" data-state="ready">
+    <header class="top">
+      <h1 class="title">Meeting cost meter</h1>
+      <p class="status" id="status"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Ready</span></p>
+    </header>
+
+    <section class="purpose-banner" aria-labelledby="purpose-banner-label">
+      <p class="purpose-banner-label" id="purpose-banner-label">Purpose</p>
+      <p class="purpose-text" id="purpose-text"></p>
+    </section>
+
+    <section class="readout" aria-label="Live meter">
+      <p class="cost-label" id="cost-label">Cost so far</p>
+      <p class="cost" id="cost" aria-labelledby="cost-label">$0.00</p>
+      <p class="clock" id="clock" role="timer" aria-label="Elapsed time">00:00</p>
+    </section>
+
+    <section class="now" id="now" aria-labelledby="now-label now-title" tabindex="-1" hidden>
+      <div class="now-text">
+        <p class="now-label" id="now-label"></p>
+        <p class="now-title" id="now-title"></p>
+      </div>
+      <p class="now-time" id="now-time" role="timer" aria-label="Time left for this item"></p>
+      <button class="next-item" id="next-item" type="button">Next</button>
+    </section>
+
+    <button class="sidebar-open" id="sidebar-open" type="button" hidden>Sidebar</button>
+
+    <!-- The open sidebar: its own clock, a one-line note and a yes/no. -->
+    <section class="sidebar-card" id="sidebar-card" aria-labelledby="sidebar-label" hidden>
+      <div class="sidebar-head">
+        <p class="now-label" id="sidebar-label">Sidebar</p>
+        <p class="sidebar-time" id="sidebar-time" role="timer" aria-label="Time in this sidebar">00:00</p>
+      </div>
+      <div class="sidebar-field">
+        <label class="field-title" for="sidebar-what">What is the sidebar?</label>
+        <span class="field-box">
+          <input id="sidebar-what" type="text" maxlength="80" placeholder="e.g. Pricing for the old plan" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+        </span>
+      </div>
+      <fieldset class="group">
+        <legend class="field-title">Did it earn its time?</legend>
+        <div class="choice">
+          <label class="choice-option"><input type="radio" name="sidebar-earned" value="yes"><span>Yes</span></label>
+          <label class="choice-option"><input type="radio" name="sidebar-earned" value="no"><span>No</span></label>
+        </div>
+      </fieldset>
+      <button class="sidebar-end" id="sidebar-end" type="button">End sidebar</button>
+    </section>
+
+    <section class="summary" id="summary" aria-labelledby="summary-title" hidden>
+      <h2 class="summary-title" id="summary-title">Meeting summary</h2>
+      <dl class="summary-list">
+        <div class="summary-row">
+          <dt>Ran for</dt>
+          <dd id="sum-duration"></dd>
+        </div>
+        <div class="summary-row">
+          <dt>Attendees</dt>
+          <dd id="sum-people"></dd>
+        </div>
+        <div class="summary-row">
+          <dt>Sidebars</dt>
+          <dd id="sum-sidebars"></dd>
+        </div>
+        <div class="summary-row summary-total">
+          <dt>Cost</dt>
+          <dd id="sum-cost"></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="sidebars" id="sidebars" aria-labelledby="sidebars-title" hidden>
+      <h2 class="summary-title" id="sidebars-title">Sidebars</h2>
+      <ul class="sidebar-list" id="sidebar-list"></ul>
+    </section>
+
+    <div class="controls">
+      <form class="inputs" id="inputs" novalidate>
+        <div class="purpose-field">
+          <label class="field-title" for="purpose">Purpose of this meeting</label>
+          <span class="field-box">
+            <input id="purpose" type="text" maxlength="120" placeholder="e.g. Decide the launch date" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-describedby="purpose-error">
+          </span>
+          <p class="purpose-error" id="purpose-error" hidden>Write the purpose in one line to start.</p>
+        </div>
+        <fieldset class="group agenda">
+          <legend class="field-title">Agenda <span class="optional">(optional)</span></legend>
+          <ol class="row-list" id="agenda-list"></ol>
+          <p class="purpose-error" id="agenda-error" hidden>Give each item a time limit in whole minutes, 1 or more.</p>
+          <div class="roles-foot">
+            <button class="add-role" id="add-item" type="button">+ Add item</button>
+            <p class="team-rate" id="agenda-total"></p>
+          </div>
+        </fieldset>
+        <fieldset class="group roles">
+          <legend class="field-title">Attendees by role</legend>
+          <ul class="row-list" id="role-list"></ul>
+          <p class="roles-empty" id="roles-empty" hidden>No roles yet. Add one to count the cost.</p>
+          <div class="roles-foot">
+            <button class="add-role" id="add-role" type="button">+ Add role</button>
+            <p class="team-rate" id="team-rate"></p>
+          </div>
+        </fieldset>
+      </form>
+
+      <button class="toggle" id="toggle" type="button" data-running="false">Start</button>
+    </div>
+
+    <p class="visually-hidden" id="announce" role="status"></p>
+  </main>
+
+  <!-- One attendee row: role name, count x hourly rate, remove. -->
+  <template id="role-template">
+    <li class="role">
+      <span class="field-box role-name-box">
+        <input class="role-name" type="text" placeholder="Role name" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done">
+      </span>
+      <span class="field-box role-count-box">
+        <input class="role-count" type="number" inputmode="numeric" min="0" step="1" autocomplete="off" enterkeyhint="done">
+      </span>
+      <span class="role-times" aria-hidden="true">&times;</span>
+      <span class="field-box role-rate-box">
+        <span class="affix" aria-hidden="true">$</span>
+        <input class="role-rate" type="number" inputmode="decimal" min="0" step="any" autocomplete="off" enterkeyhint="done">
+        <span class="affix" aria-hidden="true">/h</span>
+      </span>
+      <button class="remove-role" type="button"><span aria-hidden="true">&times;</span></button>
+    </li>
+  </template>
+
+  <!-- One agenda row: title, time limit in minutes, remove. -->
+  <template id="agenda-template">
+    <li class="agenda-item">
+      <span class="field-box">
+        <input class="item-title" type="text" placeholder="Item" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+      </span>
+      <span class="field-box item-minutes-box">
+        <input class="item-minutes" type="number" inputmode="numeric" min="1" step="1" autocomplete="off" enterkeyhint="done">
+        <span class="affix" aria-hidden="true">min</span>
+      </span>
+      <button class="remove-role" type="button"><span aria-hidden="true">&times;</span></button>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,812 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #111418;
+  --surface: #1a1f25;
+  --line: #2c333c;
+  --fg: #f2f4f7;
+  --muted: #9aa3ae;
+  --start: #1f9d55;
+  --start-active: #17803f;
+  --stop: #d64545;
+  --stop-active: #b33636;
+  --error-text: #ff8a8a;
+  --radius: 1rem;
+  --width: 28rem;
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+p,
+h1,
+h2,
+dl,
+dd {
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Mobile first: one column filling the screen. The readout takes the free
+   space, so the fields and the Start/Stop button sit low, in thumb reach. */
+.meter {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding:
+    max(1rem, env(safe-area-inset-top))
+    max(1.25rem, env(safe-area-inset-right))
+    max(1.25rem, env(safe-area-inset-bottom))
+    max(1.25rem, env(safe-area-inset-left));
+}
+
+.meter > * {
+  width: 100%;
+  max-width: var(--width);
+}
+
+/* Header: name on the left, state on the right. */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Narrowest phones: keep the title and the state pill on one line. */
+@media (max-width: 359px) {
+  .top .title {
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+  }
+
+  .top .status {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.75rem;
+  }
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+[data-state="running"] .status {
+  color: var(--fg);
+}
+
+[data-state="running"] .status-dot {
+  background: var(--stop);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+[data-state="ended"] .status-dot {
+  background: var(--start);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-state="running"] .status-dot {
+    animation: none;
+  }
+}
+
+/* Purpose: a field before the meeting, a banner while it runs and after. */
+.purpose-banner {
+  display: none;
+  text-align: center;
+}
+
+[data-state="running"] .purpose-banner,
+[data-state="ended"] .purpose-banner {
+  display: block;
+}
+
+[data-state="running"] .purpose-field,
+[data-state="ended"] .purpose-field,
+[data-state="running"] .agenda,
+[data-state="ended"] .agenda {
+  display: none;
+}
+
+/* Current agenda item while the meeting runs; red once it runs over. */
+.now {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "text next"
+    "time next";
+  align-items: center;
+  gap: 0.125rem 0.75rem;
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.now[hidden] {
+  display: none;
+}
+
+.now:focus {
+  outline: none;
+}
+
+.now-text {
+  grid-area: text;
+  min-width: 0;
+}
+
+.now-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.now-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.now-time {
+  grid-area: time;
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.now.is-over {
+  border-color: var(--stop);
+  background: rgba(214, 69, 69, 0.16);
+}
+
+.now.is-over .now-time {
+  color: var(--error-text);
+}
+
+.next-item {
+  grid-area: next;
+  min-width: 5.5rem;
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: var(--fg);
+  color: var(--bg);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.next-item[hidden] {
+  display: none;
+}
+
+.next-item:active {
+  transform: scale(0.98);
+}
+
+.next-item:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 3px;
+}
+
+/* Sidebar: a secondary button while the meeting runs, kept apart from the
+   big Stop button so a tap meant for one never hits the other. */
+.sidebar-open,
+.sidebar-end {
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  border-radius: 0.875rem;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.sidebar-open {
+  border: 2px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+}
+
+.sidebar-open[hidden],
+.sidebar-card[hidden],
+.sidebars[hidden] {
+  display: none;
+}
+
+.sidebar-open:active {
+  background: var(--surface);
+}
+
+.sidebar-end {
+  border: 0;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.sidebar-open:active,
+.sidebar-end:active {
+  transform: scale(0.99);
+}
+
+.sidebar-open:focus-visible,
+.sidebar-end:focus-visible,
+.choice-option:has(input:focus-visible) {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.sidebar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 1rem;
+  border: 2px solid var(--fg);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sidebar-time {
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-card .field-box {
+  background: var(--bg);
+}
+
+/* Yes / No: two big radio buttons side by side. */
+.choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.choice-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  border: 2px solid var(--line);
+  border-radius: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.choice-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice-option:has(input:checked) {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* Finished sidebars: the note, then time, cost and verdict. */
+.sidebars {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.sidebar-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar-item {
+  padding: 0.4rem 0;
+}
+
+.sidebar-item + .sidebar-item {
+  border-top: 1px solid var(--line);
+}
+
+.sidebar-what {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-meta {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.sidebar-verdict.is-yes {
+  color: #5fd38d;
+}
+
+.sidebar-verdict.is-no {
+  color: var(--error-text);
+}
+
+.optional {
+  font-weight: 400;
+}
+
+.purpose-banner-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.purpose-text {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.purpose-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-bottom: 0.875rem;
+}
+
+.purpose-error {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--error-text);
+}
+
+.purpose-error[hidden] {
+  display: none;
+}
+
+/* Readout: the cost is the headline; it must fit "$26,667.78" at 320 px. */
+.readout {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.cost-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cost {
+  font-size: clamp(2.75rem, 15vw, 6.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clock {
+  font-size: clamp(1.75rem, 9vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* Summary card, shown once a meeting has been stopped. */
+.summary {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.summary[hidden] {
+  display: none;
+}
+
+.summary-title {
+  margin-bottom: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.summary-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0;
+}
+
+.summary-row + .summary-row {
+  border-top: 1px solid var(--line);
+}
+
+.summary-row dt {
+  color: var(--muted);
+}
+
+.summary-row dd {
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-total dd {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+/* Controls: the fields, then the big button at the very bottom. */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.group.agenda {
+  margin-bottom: 0.875rem;
+}
+
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.field-title {
+  display: block;
+  padding: 0;
+  margin-bottom: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.row-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Phones: two lines per role, name and remove on top, count x rate below. */
+.role {
+  display: grid;
+  grid-template-columns: 4rem auto minmax(0, 1fr) 2.75rem;
+  grid-template-areas:
+    "name name name remove"
+    "count times rate rate";
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0;
+}
+
+.role + .role,
+.agenda-item + .agenda-item {
+  border-top: 1px solid var(--line);
+}
+
+/* Agenda rows fit on one line even at 320 px. */
+.agenda-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.75rem 2.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0;
+}
+
+.item-minutes {
+  text-align: right;
+}
+
+.role-name-box { grid-area: name; }
+.role-count-box { grid-area: count; }
+.role-times { grid-area: times; }
+.role-rate-box { grid-area: rate; }
+.role .remove-role { grid-area: remove; }
+
+/* Wider phones and up: one line per role. */
+@media (min-width: 26rem) {
+  .role {
+    grid-template-columns: minmax(0, 1fr) 3.75rem auto 6.75rem 2.75rem;
+    grid-template-areas: "name count times rate remove";
+  }
+}
+
+.role-times {
+  padding: 0 0.125rem;
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+
+.roles-empty {
+  padding: 0.75rem 0;
+  color: var(--muted);
+}
+
+.roles-empty[hidden] {
+  display: none;
+}
+
+.roles-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.375rem;
+}
+
+.team-rate {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  text-align: right;
+}
+
+.add-role,
+.remove-role {
+  min-height: 2.75rem;
+  border: 2px solid var(--line);
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.add-role {
+  padding: 0 1rem;
+  white-space: nowrap;
+}
+
+.remove-role {
+  width: 2.75rem;
+  padding: 0;
+  font-size: 1.375rem;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.add-role:active,
+.remove-role:active {
+  background: var(--surface);
+}
+
+.add-role:focus-visible,
+.remove-role:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.field-box {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0.625rem;
+  border: 2px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  cursor: text;
+}
+
+.field-box:focus-within {
+  border-color: var(--fg);
+}
+
+.field-box:has(input[aria-invalid="true"]) {
+  border-color: var(--stop);
+}
+
+.affix {
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+/* 16 px or more keeps iOS from zooming in on focus. */
+.field-box input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.field-box input:focus {
+  outline: none;
+}
+
+.field-box input::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.role-count {
+  text-align: center;
+}
+
+.field-box input::-webkit-outer-spin-button,
+.field-box input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Sticky, so a long role list never pushes Start/Stop off the screen. */
+.toggle {
+  position: sticky;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  width: 100%;
+  min-height: 4.75rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--start);
+  color: #fff;
+  font: inherit;
+  font-size: 1.625rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 0.15s, transform 0.05s;
+}
+
+.toggle:active {
+  background: var(--start-active);
+  transform: scale(0.99);
+}
+
+.toggle[data-running="true"] {
+  background: var(--stop);
+}
+
+.toggle[data-running="true"]:active {
+  background: var(--stop-active);
+}
+
+.toggle:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 3px;
+}
+
+/* Short phones (iPhone SE and the like): tighten so the summary still fits. */
+@media (max-height: 640px) {
+  .meter {
+    gap: 0.75rem;
+  }
+
+  .cost {
+    font-size: clamp(2.5rem, 13vw, 4rem);
+  }
+
+  .clock {
+    font-size: 1.75rem;
+  }
+
+  .summary {
+    padding: 0.625rem 0.875rem;
+  }
+
+  .summary-row {
+    padding: 0.2rem 0;
+  }
+
+  .role {
+    padding: 0.3rem 0;
+  }
+
+  .toggle {
+    min-height: 4.25rem;
+  }
+}
+
+/* Larger screens: center the column instead of pinning the button low. */
+@media (min-width: 48rem) {
+  .meter {
+    justify-content: center;
+    gap: 2rem;
+  }
+
+  .readout {
+    flex: 0 0 auto;
+  }
+}

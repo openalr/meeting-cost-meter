@@ -9,6 +9,7 @@ Records of every turn of agent work up to that point.
 |---|---|---|
 | [`we-00`](we-00/) | [WE 00: Install](https://openalr.org/examples/we-00/) | The one-line brief, and the records of the proof turn |
 | [`we-01`](we-01/) | [WE 01: Hello World](https://openalr.org/examples/we-01/) | The live meter, its plan, and the records through WE 01 |
+| [`we-02`](we-02/) | [WE 02: Plan It](https://openalr.org/examples/we-02/) | Rates by role, the purpose line, the agenda and sidebar notes; the plan in three versions; the records through WE 02 |
 
 Each folder's `records/records.jsonl` holds every record from the install
 onward, not only that example's, so OpenALR's readers reproduce the figures on

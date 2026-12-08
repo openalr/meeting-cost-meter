@@ -1,0 +1,8 @@
+project,task,budget_usd,planned_start,planned_finish,baseline_method,baseline_note,change,client,cost_center,work_type,role,hours,rate_usd,dropped
+meeting-cost-meter,meeting-cost-meter:layout-timer,5.00,2026-12-01,2026-12-01,estimate,"Priya's own estimate, written before the work",,,,build,web developer,3,120,
+meeting-cost-meter,meeting-cost-meter:rates-total,5.00,2026-12-01,2026-12-01,estimate,"Priya's own estimate, written before the work",,,,build,web developer,3,120,
+meeting-cost-meter,meeting-cost-meter:summary-polish,4.00,2026-12-01,2026-12-01,estimate,"Priya's own estimate, written before the work",,,,build,web developer,2,120,
+meeting-cost-meter,meeting-cost-meter:role-rates,4.00,2026-12-05,2026-12-05,estimate,"Priya's own estimate, from the meeting-planning brief",,,,build,web developer,3,120,
+meeting-cost-meter,meeting-cost-meter:purpose-line,2.00,2026-12-05,2026-12-05,estimate,"Priya's own estimate, from the meeting-planning brief",,,,build,web developer,1,120,
+meeting-cost-meter,meeting-cost-meter:agenda-limits,5.00,2026-12-05,2026-12-05,estimate,"Priya's own estimate, from the meeting-planning brief",,,,build,web developer,3,120,
+meeting-cost-meter,meeting-cost-meter:sidebar-notes,4.00,2026-12-06,2026-12-06,estimate,"Priya's own estimate, after the team asked for sidebar notes",scope,,,build,web developer,2,120,
